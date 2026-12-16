@@ -4,6 +4,28 @@ OpenRollClient dice throw physics kernel (WebAssembly). Version 0.1.0.
 
 Download the [release](https://github.com/OpenRollClient/orc-dice-physics-wasm/releases/tag/v0.1.0) and install the tarball with `npm install ./openrollclient-dice-physics-wasm-0.1.0.tgz`.
 
+## JavaScript wrapper
+
+Install the [public dice wrapper](https://github.com/OpenRollClient/dice/releases/tag/v0.1.0) with the following command. It includes the compiled kernel.
+
+```sh
+npm install https://github.com/OpenRollClient/dice/releases/download/v0.1.0/openrollclient-dice-0.1.0.tgz
+```
+
+Save this example as example.mjs and run it with Node.js 22.17 or newer.
+
+```js
+import { polyhedronFor, simulateDiceThrow } from '@openrollclient/dice/physics'
+
+const solid = polyhedronFor(6)
+const { bodies } = simulateDiceThrow([{
+  solid, scale: 1, position: [0, 2, 0], quaternion: [0, 0, 0, 1],
+  linear: [1, 0, 0], angular: [1, 2, 3]
+}])
+const { faceIndex, frames } = bodies[0]
+console.log({ faceIndex, samples: frames.length })
+```
+
 ## Load the binary
 
 No JavaScript wrapper or Rust source is included. The module has no imports. In Node.js, resolve the packaged binary as a file.

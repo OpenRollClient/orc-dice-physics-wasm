@@ -1,0 +1,17 @@
+{
+  "name": "@openrollclient/dice-physics-wasm",
+  "version": "0.1.0",
+  "description": "OpenRollClient dice throw physics kernel (WebAssembly)",
+  "type": "module",
+  "files": [
+    "dice-physics.wasm"
+  ],
+  "repository": "github:OpenRollClient/orc-dice-physics-wasm",
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./dice-physics.wasm",
+    "./dice-physics.wasm": "./dice-physics.wasm"
+  }
+}

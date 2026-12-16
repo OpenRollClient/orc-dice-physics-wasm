@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dice Physics · OpenRollClient</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:920px;padding:5vw 5vw 8vw;background:radial-gradient(ellipse at top right,#29214b,transparent 55%),#101020;color:#f2f0ff;font:17px/1.55 system-ui}
+a,header{color:#c6afff}header{font:bold 14px monospace;letter-spacing:.14em}h1{font-size:clamp(40px,7vw,74px);letter-spacing:-.055em;line-height:1;margin:.55em 0 .25em}
+p{color:#cac7df}section{background:#1c1c33;border:1px solid #53526b;border-radius:16px;padding:clamp(14px,3vw,28px);margin:2em 0;box-shadow:0 15px 40px #08081466}
+form{display:flex;gap:14px;flex-wrap:wrap;align-items:end}input,select,button,pre{background:#101021;color:inherit;border:1px solid #62617c;border-radius:8px;padding:10px;font:inherit;display:block}
+button{background:#7144cb;border-color:#b498ff;box-shadow:inset 0 1px #ffffff42,0 3px #442484;font-weight:bold;cursor:pointer;transition:transform .14s}button:active{transform:translateY(2px)}
+pre,code,output{font:15px/1.6 monospace;color:#dfd1ff}pre,div{overflow:auto}table{width:100%;text-align:right;font:14px monospace}td,th{padding:7px;border-bottom:1px solid #42425a}input[type=range]{width:100%;accent-color:#b69aff}summary{cursor:pointer;margin:1em 0}
+</style>
+<header>◇ OPENROLLCLIENT / WASM</header>
+<h1>Dice physics</h1>
+<p>Throw one die or a whole handful. Explore the landed faces and scrub through the first die’s path in a shared simulation.</p>
+<section>
+<form novalidate>
+<label>Dice (1–32)<input id="count" type="number" min="1" max="32" value="6"></label>
+<label>Solids<select id="kind"><option>Mixed set</option><option>All d6</option></select></label>
+<button>Simulate throw</button>
+</form>
+<p role="status">Loading physics…</p>
+<article hidden>
+<label>First die · sample<input type="range" min="0" value="0"></label>
+<output></output>
+<div><table><thead><tr><th>Die<th>Solid<th>Face index<th>Samples<th>Flags</tr></thead><tbody></tbody></table></div>
+</article>
+</section>
+<h2>Run it in Node</h2>
+<p>Clone the <a href="https://github.com/OpenRollClient/orc-dice-physics-wasm">example repository</a>. From its root with Node 22.17 or newer, install the <a href="https://github.com/OpenRollClient/dice#optional-throw-simulation">JavaScript wrapper</a> and try these counts.</p>
+<pre>npm install --no-save https://github.com/OpenRollClient/dice/releases/download/v0.1.0/openrollclient-dice-0.1.0.tgz
+node examples/run.mjs 1
+node examples/run.mjs 5
+node examples/run.mjs 12 mixed
+node examples/run.mjs 32</pre>
+<h2>Build a throw</h2>
+<p>Use the <a href="throw.mjs">shared input helper</a> to place unit dice on a grid just wider than their diameters. Mixed sets cycle through d4, d6, d8, d10, d12 and d20. Velocities pull them toward the center. Identical inputs repeat the throw. Vary the spin for a different path.</p>
+<pre>const input = prepare(physics, 8, true)
+const { bodies } = physics.simulateDiceThrow(input)
+const { faceIndex, frames } = bodies[0]</pre>
+<p>Face indices start at zero. Read your model’s label at that index. A d4 reads the resting face. For a predetermined roll, use the wrapper’s <code>bindDiceSymbols</code>. Flag bit 1 indicates forced settling.</p>
+<h2>Play it back in a browser</h2>
+<p>Serve the docs directory over HTTP. This page loads the public wrapper from jsDelivr and initializes it with the local <a href="dice-physics.wasm">WASM file</a>. See the <a href="https://github.com/OpenRollClient/orc-dice-physics-wasm#browser">browser setup</a> for bundlers and error handling.</p>
+<p>At default settings, advance 60 samples per second. Apply each frame’s position XYZ and quaternion XYZW together. Hold the last pose when playback ends.</p>
+<h2>How many dice?</h2>
+<p>This demo accepts 1–32 whole dice. The wrapper exposes no guaranteed maximum. More contacts cost CPU time and longer paths consume memory. Measure on your target device and use a worker for larger throws. Separate batches cannot collide with each other.</p>
+<script type="module">
+const find = selector => document.querySelector(selector)
+const status = find('[role=status]')
+const slider = find('[type=range]')
+const panel = find('article')
+find('form').onsubmit = e => e.preventDefault()
+try {
+  const physics = await import('https://cdn.jsdelivr.net/gh/OpenRollClient/dice@584142627182c8cf032595b9d90542fd976e1277/dist/spatial.js')
+  const { prepare, rows } = await import('./throw.mjs')
+  const response = await fetch('./dice-physics.wasm')
+  if (!response.ok) throw Error('WASM download failed ' + response.status)
+  physics.initializeDicePhysics(await response.arrayBuffer())
+  function run(event) {
+    event?.preventDefault()
+    panel.hidden = true
+    try {
+      const input = prepare(physics, find('#count').value, !find('#kind').selectedIndex)
+      const start = performance.now()
+      const result = physics.simulateDiceThrow(input)
+      status.textContent = input.length + ' simulated in ' + (performance.now()-start).toFixed(2) + ' ms'
+      const table = find('tbody')
+      table.replaceChildren()
+      for (const row of rows(input, result)) {
+        const tr = table.insertRow()
+        for (const value of Object.values(row)) tr.insertCell().textContent = value
+      }
+      const frames = result.bodies[0].frames
+      slider.max = frames.length - 1
+      slider.value = 0
+      slider.oninput = () => {
+        const frame = frames[slider.value]
+        find('output').textContent = '#' + slider.value + ' · XYZ ' + frame.p.map(v => v.toFixed(3)).join(' / ')
+      }
+      slider.oninput()
+      panel.hidden = false
+    } catch (error) { status.textContent = error.message }
+  }
+  find('form').onsubmit = run
+  run()
+} catch (error) { status.textContent = 'Check the module and WASM downloads. ' + error.message }
+</script>
+</html>

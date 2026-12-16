@@ -4,6 +4,57 @@ OpenRollClient dice throw physics kernel (WebAssembly). Version 0.1.0.
 
 Download the [release](https://github.com/OpenRollClient/orc-dice-physics-wasm/releases/tag/v0.1.0) and install the tarball with `npm install ./openrollclient-dice-physics-wasm-0.1.0.tgz`.
 
+[Try the interactive guide](https://openrollclient.github.io/orc-dice-physics-wasm/) · [Wrapper API](https://github.com/OpenRollClient/dice#optional-throw-simulation)
+
+## Choose a count
+
+Clone this repository and run the following from its root with Node 22.17 or newer. The wrapper includes the kernel.
+
+```sh
+npm install --no-save https://github.com/OpenRollClient/dice/releases/download/v0.1.0/openrollclient-dice-0.1.0.tgz
+node examples/run.mjs 1
+node examples/run.mjs 5
+node examples/run.mjs 6 mixed
+node examples/run.mjs 32 mixed
+```
+
+[run.mjs](examples/run.mjs) reads the count from the command line. [prepare](docs/throw.mjs) validates it and builds one body per die. Mixed mode repeats d4, d6, d8, d10, d12 and d20. The grid spacing is 2.2 times the largest radius at unit scale. If scales differ, use the largest scaled radius instead. Keep starting heights above the floor.
+
+## Browser
+
+Serve docs/ over HTTP for the interactive example. It imports a pinned public wrapper from jsDelivr. With a bundler that supports URL imports such as Vite, use this module from the repository root instead.
+
+```js
+import * as physics from '@openrollclient/dice/physics'
+import url from '@openrollclient/dice/physics.wasm?url'
+import { prepare, rows } from './docs/throw.mjs'
+
+const response = await fetch(url)
+if (!response.ok) throw new Error('WASM download failed ' + response.status)
+physics.initializeDicePhysics(await response.arrayBuffer())
+const input = prepare(physics, 6, true)
+const result = physics.simulateDiceThrow(input)
+console.table(rows(input, result))
+```
+
+Initialize once before solving. On failure check that the URL serves binary data instead of an HTML fallback. Catch RangeError from prepare and show its message before retrying. Zero, fractions, negative counts, text and counts above 32 fail in these examples.
+
+## Read and replay
+
+Each output body corresponds to the input at the same index. A zero-based faceIndex identifies geometry. Look up the printed label in your own face map. Adding one only works for sequential labels in geometry order. A d4 reads its bottom face. For an already chosen value, use bindDiceSymbols from the wrapper. Check flags against EDiceSimBodyFlags.Forced for forced settling.
+
+```js
+function poseAt(body, elapsedMs) {
+  const i = Math.floor(Math.max(0, elapsedMs) * 60 / 1000)
+  return body.frames[Math.min(i, body.frames.length - 1)]
+}
+const { p, q } = poseAt(result.bodies[0], 250)
+```
+
+Use one elapsed clock for all bodies. Apply p as XYZ and q as XYZW. Defaults sample every two steps at 120 steps per second, with a 900-step budget. Use restPosition and restQuaternion for the final pose. durationMs describes simulation time. Measure wall time separately.
+
+The 32-die guard is an example policy. To try larger counts, change the validator and HTML maximum together after profiling. There is no guaranteed portable body count. Pair checks can grow quadratically and each stored pose contains seven numbers plus container overhead. Use a worker to keep the UI responsive. Independent batches save peak memory if discarded after use, but dice in different batches never collide. For repeatable playback retain the exact wrapper and binary, ordered inputs, obstacles and settings. The example uses fixed velocities and provides no random draw.
+
 ## JavaScript wrapper
 
 Install the [public dice wrapper](https://github.com/OpenRollClient/dice/releases/tag/v0.1.0) with the following command. It includes the compiled kernel.

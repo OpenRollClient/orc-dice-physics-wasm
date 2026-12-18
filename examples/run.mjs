@@ -2,7 +2,7 @@ import * as physics from '@openrollclient/dice/physics'
 import { prepare, rows } from '../docs/throw.mjs'
 
 try {
-  const input = prepare(physics, process.argv[2] ?? '5', process.argv[3] === 'mixed')
+  const input = prepare(physics, Bun.argv[2] ?? '5', Bun.argv[3] === 'mixed')
   const start = performance.now()
   const result = physics.simulateDiceThrow(input)
   console.log('Solve time (ms)', (performance.now() - start).toFixed(2))

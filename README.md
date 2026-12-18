@@ -2,20 +2,20 @@
 
 OpenRollClient dice throw physics kernel (WebAssembly). Version 0.1.1.
 
-Download the [release](https://github.com/OpenRollClient/orc-dice-physics-wasm/releases/tag/v0.1.1) and install the tarball with `npm install ./openrollclient-dice-physics-wasm-0.1.1.tgz`.
+Download the [release](https://github.com/OpenRollClient/orc-dice-physics-wasm/releases/tag/v0.1.1) and install the tarball with `bun add ./openrollclient-dice-physics-wasm-0.1.1.tgz`.
 
 [Try the interactive guide](https://openrollclient.github.io/orc-dice-physics-wasm/) · [Wrapper API](https://github.com/OpenRollClient/dice#optional-throw-simulation)
 
 ## Choose a count
 
-Clone this repository and run the following from its root with Node 22.17 or newer. The wrapper includes the kernel.
+Clone this repository and run the following from its root with Bun. The wrapper includes the kernel.
 
 ```sh
-npm install --no-save https://github.com/OpenRollClient/dice/releases/download/v0.1.1/openrollclient-dice-0.1.1.tgz
-node examples/run.mjs 1
-node examples/run.mjs 5
-node examples/run.mjs 6 mixed
-node examples/run.mjs 32 mixed
+bun add @openrollclient/dice@0.1.1
+bun run examples/run.mjs 1
+bun run examples/run.mjs 5
+bun run examples/run.mjs 6 mixed
+bun run examples/run.mjs 32 mixed
 ```
 
 [run.mjs](examples/run.mjs) reads the count from the command line. [prepare](docs/throw.mjs) validates it and builds one body per die. Mixed mode repeats d4, d6, d8, d10, d12 and d20. The grid spacing is 2.2 times the largest radius at unit scale. If scales differ, use the largest scaled radius instead. Keep starting heights above the floor.
@@ -60,10 +60,10 @@ The 32-die guard is an example policy. To try larger counts, change the validato
 Install the [public dice wrapper](https://github.com/OpenRollClient/dice/releases/tag/v0.1.1) with the following command. It includes the compiled kernel.
 
 ```sh
-npm install https://github.com/OpenRollClient/dice/releases/download/v0.1.1/openrollclient-dice-0.1.1.tgz
+bun add @openrollclient/dice@0.1.1
 ```
 
-Save this example as example.mjs and run it with Node.js 22.17 or newer.
+Save this example as example.mjs and run it with `bun run example.mjs`.
 
 ```js
 import { polyhedronFor, simulateDiceThrow } from '@openrollclient/dice/physics'
@@ -79,11 +79,10 @@ console.log({ faceIndex, samples: frames.length })
 
 ## Load the binary
 
-No JavaScript wrapper or Rust source is included. The module has no imports. In Node.js, resolve the packaged binary as a file.
+No JavaScript wrapper or Rust source is included. The module has no imports. Install it with `bun add @openrollclient/dice-physics-wasm@0.1.1`. Save this as `kernel.mjs` and run `bun run kernel.mjs`.
 
 ```js
-import { readFile } from 'node:fs/promises'
-const bytes = await readFile(new URL(import.meta.resolve('@openrollclient/dice-physics-wasm/dice-physics.wasm')))
+const bytes = await Bun.file(new URL(import.meta.resolve('@openrollclient/dice-physics-wasm/dice-physics.wasm'))).arrayBuffer()
 const { instance } = await WebAssembly.instantiate(bytes, {})
 const wasm = instance.exports
 console.log(Object.keys(wasm))

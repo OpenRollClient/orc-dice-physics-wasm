@@ -27,13 +27,13 @@ pre,code,output{font:15px/1.6 monospace;color:#dfd1ff}pre,div{overflow:auto}tabl
 <div><table><thead><tr><th>Die<th>Solid<th>Face index<th>Samples<th>Flags</tr></thead><tbody></tbody></table></div>
 </article>
 </section>
-<h2>Run it in Node</h2>
-<p>Clone the <a href="https://github.com/OpenRollClient/orc-dice-physics-wasm">example repository</a>. From its root with Node 22.17 or newer, install the <a href="https://github.com/OpenRollClient/dice#optional-throw-simulation">JavaScript wrapper</a> and try these counts.</p>
-<pre>npm install --no-save https://github.com/OpenRollClient/dice/releases/download/v0.1.1/openrollclient-dice-0.1.1.tgz
-node examples/run.mjs 1
-node examples/run.mjs 5
-node examples/run.mjs 12 mixed
-node examples/run.mjs 32</pre>
+<h2>Run it with Bun</h2>
+<p>Clone the <a href="https://github.com/OpenRollClient/orc-dice-physics-wasm">example repository</a>. From its root with Bun, install the <a href="https://github.com/OpenRollClient/dice#optional-throw-simulation">JavaScript wrapper</a> and try these counts.</p>
+<pre>bun add @openrollclient/dice@0.1.1
+bun run examples/run.mjs 1
+bun run examples/run.mjs 5
+bun run examples/run.mjs 12 mixed
+bun run examples/run.mjs 32</pre>
 <h2>Build a throw</h2>
 <p>Use the <a href="throw.mjs">shared input helper</a> to place unit dice on a grid just wider than their diameters. Mixed sets cycle through d4, d6, d8, d10, d12 and d20. Velocities pull them toward the center. Identical inputs repeat the throw. Vary the spin for a different path.</p>
 <pre>const input = prepare(physics, 8, true)

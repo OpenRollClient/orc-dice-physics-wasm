@@ -1,8 +1,8 @@
 # @openrollclient/dice-physics-wasm
 
-OpenRollClient dice throw physics kernel (WebAssembly). Version 0.1.0.
+OpenRollClient dice throw physics kernel (WebAssembly). Version 0.1.1.
 
-Download the [release](https://github.com/OpenRollClient/orc-dice-physics-wasm/releases/tag/v0.1.0) and install the tarball with `npm install ./openrollclient-dice-physics-wasm-0.1.0.tgz`.
+Download the [release](https://github.com/OpenRollClient/orc-dice-physics-wasm/releases/tag/v0.1.1) and install the tarball with `npm install ./openrollclient-dice-physics-wasm-0.1.1.tgz`.
 
 [Try the interactive guide](https://openrollclient.github.io/orc-dice-physics-wasm/) · [Wrapper API](https://github.com/OpenRollClient/dice#optional-throw-simulation)
 
@@ -11,7 +11,7 @@ Download the [release](https://github.com/OpenRollClient/orc-dice-physics-wasm/r
 Clone this repository and run the following from its root with Node 22.17 or newer. The wrapper includes the kernel.
 
 ```sh
-npm install --no-save https://github.com/OpenRollClient/dice/releases/download/v0.1.0/openrollclient-dice-0.1.0.tgz
+npm install --no-save https://github.com/OpenRollClient/dice/releases/download/v0.1.1/openrollclient-dice-0.1.1.tgz
 node examples/run.mjs 1
 node examples/run.mjs 5
 node examples/run.mjs 6 mixed
@@ -57,10 +57,10 @@ The 32-die guard is an example policy. To try larger counts, change the validato
 
 ## JavaScript wrapper
 
-Install the [public dice wrapper](https://github.com/OpenRollClient/dice/releases/tag/v0.1.0) with the following command. It includes the compiled kernel.
+Install the [public dice wrapper](https://github.com/OpenRollClient/dice/releases/tag/v0.1.1) with the following command. It includes the compiled kernel.
 
 ```sh
-npm install https://github.com/OpenRollClient/dice/releases/download/v0.1.0/openrollclient-dice-0.1.0.tgz
+npm install https://github.com/OpenRollClient/dice/releases/download/v0.1.1/openrollclient-dice-0.1.1.tgz
 ```
 
 Save this example as example.mjs and run it with Node.js 22.17 or newer.
